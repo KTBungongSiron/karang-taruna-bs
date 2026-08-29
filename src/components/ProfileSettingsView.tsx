@@ -15,17 +15,23 @@ import {
   Trash2, 
   Cloud,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Mail,
+  UserCheck,
+  LogOut,
+  KeyRound
 } from 'lucide-react';
+import { LoginModal } from './LoginModal';
 
 export const ProfileSettingsView: React.FC = () => {
   const { profile, budget, updateOrgProfile, updateBudgetSetting, resetToInitialData, isSyncing, lastSyncedAt } = useData();
-  const { canEditSettings } = useAuth();
+  const { currentUser, currentRole, firebaseUser, signOut, canEditSettings } = useAuth();
 
   const [profileForm, setProfileForm] = useState(profile);
   const [budgetForm, setBudgetForm] = useState(budget);
   const [newMissionItem, setNewMissionItem] = useState('');
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,28 +65,28 @@ export const ProfileSettingsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-3 pb-8 animate-fadeIn text-slate-200">
+    <div className="space-y-5 pb-8 animate-fadeIn text-slate-800">
       {/* Header */}
-      <div className="bg-[#1E293B] p-3.5 rounded-lg border border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-sm sm:text-base font-bold text-white tracking-tight">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
             Profil Karang Taruna & Pengaturan Dokumen
-          </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">
             Ubah identitas organisasi, struktur KOP surat resmi PDF, lembar pengesahan, dan plafon anggaran tahunan
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           {savedSuccess && (
-            <span className="flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold animate-fadeIn">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Tersimpan!
+            <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold animate-fadeIn">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Tersimpan!
             </span>
           )}
           {canEditSettings && (
             <button
               onClick={handleSaveProfile}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-colors shadow-xs"
+              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-all shadow-xs active:scale-95"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Simpan Seluruh Pengaturan</span>
@@ -89,19 +95,19 @@ export const ProfileSettingsView: React.FC = () => {
         </div>
       </div>
 
-      <form onSubmit={handleSaveProfile} className="space-y-3">
+      <form onSubmit={handleSaveProfile} className="space-y-5">
         {/* Section 1: Identitas Karang Taruna */}
-        <div className="bg-[#1E293B] p-3.5 rounded-lg border border-slate-800 shadow-xs space-y-3">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-2.5">
-            <Building2 className="w-3.5 h-3.5 text-indigo-400" />
-            <h2 className="font-bold text-xs uppercase tracking-wider text-slate-300">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+            <Building2 className="w-4 h-4 text-emerald-700" />
+            <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
               1. Identitas & Legalitas Karang Taruna (Untuk KOP Dokumen)
-            </h2>
+            </h3>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Nama Organisasi *
               </label>
               <input
@@ -109,12 +115,12 @@ export const ProfileSettingsView: React.FC = () => {
                 required
                 value={profileForm.name}
                 onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                className="w-full text-xs font-bold bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Sub-Nama / Unit RW / Kelurahan *
               </label>
               <input
@@ -122,125 +128,125 @@ export const ProfileSettingsView: React.FC = () => {
                 required
                 value={profileForm.subName}
                 onChange={(e) => setProfileForm({ ...profileForm, subName: e.target.value })}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Kelurahan / Desa
               </label>
               <input
                 type="text"
                 value={profileForm.village}
                 onChange={(e) => setProfileForm({ ...profileForm, village: e.target.value })}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Kecamatan
               </label>
               <input
                 type="text"
                 value={profileForm.district}
                 onChange={(e) => setProfileForm({ ...profileForm, district: e.target.value })}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Kota / Kabupaten
               </label>
               <input
                 type="text"
                 value={profileForm.city}
                 onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Alamat Sekretariat Lengkap
               </label>
               <input
                 type="text"
                 value={profileForm.secretariatAddress}
                 onChange={(e) => setProfileForm({ ...profileForm, secretariatAddress: e.target.value })}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 No. HP / WhatsApp Resmi
               </label>
               <input
                 type="text"
                 value={profileForm.phone}
                 onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Email Resmi Organisasi
               </label>
               <input
                 type="email"
                 value={profileForm.email}
                 onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+            <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
               Motto & Slogan Karang Taruna
             </label>
             <input
               type="text"
               value={profileForm.motto}
               onChange={(e) => setProfileForm({ ...profileForm, motto: e.target.value })}
-              className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+              className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
             />
           </div>
         </div>
 
         {/* Section 2: Visi & Misi */}
-        <div className="bg-[#1E293B] p-3.5 rounded-lg border border-slate-800 shadow-xs space-y-3">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-2.5">
-            <FileText className="w-3.5 h-3.5 text-indigo-400" />
-            <h2 className="font-bold text-xs uppercase tracking-wider text-slate-300">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+            <FileText className="w-4 h-4 text-emerald-700" />
+            <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
               2. Visi & Misi Organisasi
-            </h2>
+            </h3>
           </div>
 
           <div>
-            <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+            <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
               Visi Karang Taruna
             </label>
             <textarea
               rows={2}
               value={profileForm.vision}
               onChange={(e) => setProfileForm({ ...profileForm, vision: e.target.value })}
-              className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none resize-none"
+              className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+            <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
               Daftar Misi Karang Taruna
             </label>
-            <div className="space-y-1.5 mb-2">
+            <div className="space-y-2 mb-3">
               {profileForm.mission.map((item, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 flex items-center justify-center text-[9px] font-bold shrink-0">
+                  <span className="w-5 h-5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center text-[10px] font-bold shrink-0">
                     {idx + 1}
                   </span>
                   <input
@@ -251,12 +257,12 @@ export const ProfileSettingsView: React.FC = () => {
                       updated[idx] = e.target.value;
                       setProfileForm({ ...profileForm, mission: updated });
                     }}
-                    className="flex-1 text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                    className="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => handleRemoveMission(idx)}
-                    className="p-1 text-slate-400 hover:text-rose-400 rounded hover:bg-slate-800"
+                    className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -276,12 +282,12 @@ export const ProfileSettingsView: React.FC = () => {
                     handleAddMission();
                   }
                 }}
-                className="flex-1 text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-500"
+                className="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none placeholder:text-slate-400"
               />
               <button
                 type="button"
                 onClick={handleAddMission}
-                className="px-3 py-1.5 text-xs font-medium rounded bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600/30 flex items-center gap-1 shrink-0"
+                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 flex items-center gap-1.5 shrink-0 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" /> Tambah Misi
               </button>
@@ -290,95 +296,95 @@ export const ProfileSettingsView: React.FC = () => {
         </div>
 
         {/* Section 3: Pejabat Pengesahan & Tanda Tangan Dokumen LPJ */}
-        <div className="bg-[#1E293B] p-3.5 rounded-lg border border-slate-800 shadow-xs space-y-3">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-2.5">
-            <Shield className="w-3.5 h-3.5 text-emerald-400" />
-            <h2 className="font-bold text-xs uppercase tracking-wider text-slate-300">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+            <Shield className="w-4 h-4 text-emerald-700" />
+            <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
               3. Data Pejabat Pengesahan (Otomatis tercetak di Lembar Tanda Tangan PDF)
-            </h2>
+            </h3>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* Ketua */}
-            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[11px] font-bold text-slate-300 block">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <span className="text-xs font-bold text-slate-800 block">
                 Ketua Karang Taruna (Mengetahui)
               </span>
               <div>
-                <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">Nama Lengkap & Gelar</label>
+                <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">Nama Lengkap & Gelar</label>
                 <input
                   type="text"
                   value={profileForm.ketuaName}
                   onChange={(e) => setProfileForm({ ...profileForm, ketuaName: e.target.value })}
-                  className="w-full text-xs bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">NIK KTP</label>
+                <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">NIK KTP</label>
                 <input
                   type="text"
                   value={profileForm.ketuaNik}
                   onChange={(e) => setProfileForm({ ...profileForm, ketuaNik: e.target.value })}
-                  className="w-full text-xs bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                 />
               </div>
             </div>
 
             {/* Bendahara */}
-            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[11px] font-bold text-slate-300 block">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <span className="text-xs font-bold text-slate-800 block">
                 Bendahara Umum (Pembuat Laporan)
               </span>
               <div>
-                <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">Nama Lengkap & Gelar</label>
+                <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">Nama Lengkap & Gelar</label>
                 <input
                   type="text"
                   value={profileForm.bendaharaName}
                   onChange={(e) => setProfileForm({ ...profileForm, bendaharaName: e.target.value })}
-                  className="w-full text-xs bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">NIK KTP</label>
+                <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">NIK KTP</label>
                 <input
                   type="text"
                   value={profileForm.bendaharaNik}
                   onChange={(e) => setProfileForm({ ...profileForm, bendaharaNik: e.target.value })}
-                  className="w-full text-xs bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                 />
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* Sekretaris */}
-            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[11px] font-bold text-slate-300 block">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <span className="text-xs font-bold text-slate-800 block">
                 Sekretaris Umum
               </span>
               <div>
-                <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">Nama Lengkap</label>
+                <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">Nama Lengkap</label>
                 <input
                   type="text"
                   value={profileForm.sekretarisName}
                   onChange={(e) => setProfileForm({ ...profileForm, sekretarisName: e.target.value })}
-                  className="w-full text-xs bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                 />
               </div>
             </div>
 
             {/* Pembina / Ketua RW */}
-            <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-2">
-              <span className="text-[11px] font-bold text-slate-300 block">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <span className="text-xs font-bold text-slate-800 block">
                 Pembina / Ketua RW (Menyetujui)
               </span>
               <div>
-                <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">Nama & Jabatan Pembina</label>
+                <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1">Nama & Jabatan Pembina</label>
                 <input
                   type="text"
                   value={profileForm.pembinaName}
                   onChange={(e) => setProfileForm({ ...profileForm, pembinaName: e.target.value })}
-                  className="w-full text-xs bg-slate-950 border border-slate-700 rounded px-2.5 py-1 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                 />
               </div>
             </div>
@@ -386,17 +392,17 @@ export const ProfileSettingsView: React.FC = () => {
         </div>
 
         {/* Section 4: Anggaran Awal & Batas Notifikasi */}
-        <div className="bg-[#1E293B] p-3.5 rounded-lg border border-slate-800 shadow-xs space-y-3">
-          <div className="flex items-center gap-2 border-b border-slate-800 pb-2.5">
-            <PiggyBank className="w-3.5 h-3.5 text-amber-400" />
-            <h2 className="font-bold text-xs uppercase tracking-wider text-slate-300">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+            <PiggyBank className="w-4 h-4 text-amber-600" />
+            <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
               4. Plafon Anggaran Awal Tahun Berjalan & Ambang Batas Notifikasi
-            </h2>
+            </h3>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Anggaran Awal Tahun Berjalan (Rp) *
               </label>
               <input
@@ -404,27 +410,27 @@ export const ProfileSettingsView: React.FC = () => {
                 min="0"
                 value={budgetForm.initialBudget}
                 onChange={(e) => setBudgetForm({ ...budgetForm, initialBudget: Number(e.target.value) || 0 })}
-                className="w-full text-xs font-mono font-bold bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs font-mono font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
-              <span className="text-[10px] text-slate-400 mt-1 block">
+              <span className="text-[11px] text-slate-500 mt-1 font-medium block">
                 {formatRupiah(budgetForm.initialBudget)}
               </span>
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Tahun Anggaran (TA)
               </label>
               <input
                 type="number"
                 value={budgetForm.fiscalYear}
                 onChange={(e) => setBudgetForm({ ...budgetForm, fiscalYear: Number(e.target.value) || 2026 })}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+              <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                 Batas Peringatan Waspada (%)
               </label>
               <input
@@ -433,19 +439,112 @@ export const ProfileSettingsView: React.FC = () => {
                 max="99"
                 value={budgetForm.warningThresholdPercent}
                 onChange={(e) => setBudgetForm({ ...budgetForm, warningThresholdPercent: Number(e.target.value) || 80 })}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
               />
-              <span className="text-[10px] text-slate-400 mt-1 block">Default: 80% (Kuning)</span>
+              <span className="text-[11px] text-slate-500 mt-1 block">Default: 80% (Kuning)</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Section 5: Akun & Autentikasi Firebase Email */}
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-emerald-600" />
+              <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
+                5. Akun Pengurus & Autentikasi Firebase Email
+              </h3>
+            </div>
+            {firebaseUser ? (
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Terhubung Firebase Auth
+              </span>
+            ) : (
+              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                Mode Demo / Tamu
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+              <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
+                Status Akun Aktif
+              </span>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                  {currentUser?.displayName ? currentUser.displayName.slice(0, 2).toUpperCase() : 'KT'}
+                </div>
+                <div className="min-w-0">
+                  <h4 className="font-bold text-xs text-slate-900 truncate">
+                    {currentUser?.displayName || 'Pengurus Karang Taruna'}
+                  </h4>
+                  <p className="text-[11px] text-slate-500 font-mono truncate">
+                    {firebaseUser?.email || currentUser?.email || 'Belum masuk dengan email'}
+                  </p>
+                </div>
+              </div>
+              <div className="pt-2 flex items-center gap-2 text-xs">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">
+                  Peran: {currentRole}
+                </span>
+                <span className="text-slate-500 text-[11px]">
+                  ({currentUser?.positionTitle})
+                </span>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-3">
+              <div>
+                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block mb-1">
+                  Kelola Akses Email
+                </span>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Gunakan email dan kata sandi untuk autentikasi aman sesuai standar Firebase Auth. Setiap pengurus dapat mendaftar atau masuk dengan email masing-masing.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {firebaseUser ? (
+                  <button
+                    type="button"
+                    onClick={signOut}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors shadow-xs"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Keluar Akun ({firebaseUser.email?.split('@')[0]})</span>
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginModal(true)}
+                      className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all shadow-xs active:scale-95"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Masuk dengan Email</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginModal(true)}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+                    >
+                      <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Daftar Akun Baru</span>
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Action Bottom */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-800">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200">
           <button
             type="button"
             onClick={handleResetData}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Kembalikan Data Contoh Awal</span>
@@ -454,7 +553,7 @@ export const ProfileSettingsView: React.FC = () => {
           {canEditSettings && (
             <button
               type="submit"
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-colors shadow-xs active:scale-95"
+              className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-all shadow-xs active:scale-95"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Simpan Seluruh Pengaturan</span>
@@ -462,6 +561,11 @@ export const ProfileSettingsView: React.FC = () => {
           )}
         </div>
       </form>
+
+      <LoginModal
+        isOpen={showLoginModal}
+        onClose={() => setShowLoginModal(false)}
+      />
     </div>
   );
 };

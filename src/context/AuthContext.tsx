@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserRole, UserProfile } from '../types';
-import { auth, googleProvider } from '../firebase/config';
+import { auth } from '../firebase/config';
 import { 
-  signInWithPopup, 
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
+  sendPasswordResetEmail,
+  updateProfile,
   signOut as firebaseSignOut, 
   onAuthStateChanged,
   User 
@@ -16,9 +17,14 @@ interface AuthContextType {
   currentRole: UserRole;
   setCurrentRole: (role: UserRole) => void;
   loading: boolean;
-  signInWithGoogle: () => Promise<void>;
-  signInWithEmail: (email: string, pass: string) => Promise<void>;
-  signUpWithEmail: (email: string, pass: string, name: string) => Promise<void>;
+  isSigningIn: boolean;
+  authError: string | null;
+  authSuccess: string | null;
+  clearAuthError: () => void;
+  clearAuthSuccess: () => void;
+  signInWithEmail: (email: string, pass: string) => Promise<boolean>;
+  signUpWithEmail: (email: string, pass: string, name: string, assignedRole?: UserRole) => Promise<boolean>;
+  sendPasswordReset: (email: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   canEditFinance: boolean;
   canApproveExpenses: boolean;
@@ -64,11 +70,43 @@ const DEFAULT_USERS_BY_ROLE: Record<UserRole, UserProfile> = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Friendly helper for Firebase Auth Error translation to Bahasa Indonesia
+export const formatAuthErrorMessage = (error: any): string => {
+  const code = error?.code || '';
+  switch (code) {
+    case 'auth/user-not-found':
+      return 'Akun dengan email ini belum terdaftar.';
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Email atau kata sandi tidak cocok. Silakan periksa kembali.';
+    case 'auth/email-already-in-use':
+      return 'Email ini sudah digunakan oleh akun lain.';
+    case 'auth/weak-password':
+      return 'Kata sandi terlalu pendek. Gunakan minimal 6 karakter.';
+    case 'auth/invalid-email':
+      return 'Format alamat email tidak valid.';
+    case 'auth/operation-not-allowed':
+      return 'Metode Login Email/Password belum diaktifkan di Firebase Console. Harap aktifkan "Email/Password" di tab Firebase Authentication.';
+    case 'auth/too-many-requests':
+      return 'Terlalu banyak percobaan gagal. Silakan coba lagi beberapa saat lagi.';
+    case 'auth/network-request-failed':
+      return 'Gagal terhubung ke jaringan. Periksa koneksi internet Anda.';
+    default:
+      return error?.message || 'Terjadi kendala autentikasi. Silakan coba lagi.';
+  }
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentRole, setCurrentRoleState] = useState<UserRole>('ketua');
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(DEFAULT_USERS_BY_ROLE['ketua']);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authSuccess, setAuthSuccess] = useState<string | null>(null);
+
+  const clearAuthError = () => setAuthError(null);
+  const clearAuthSuccess = () => setAuthSuccess(null);
 
   // Sync role changes
   const setCurrentRole = (newRole: UserRole) => {
@@ -91,12 +129,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setFirebaseUser(user);
       if (user) {
-        // Match user email or assign default role
-        const matchedRole: UserRole = user.email?.includes('bendahara') 
-          ? 'bendahara' 
-          : user.email?.includes('sekretaris') 
-            ? 'sekretaris' 
-            : 'ketua';
+        // Determine role from email keywords or defaults
+        const emailLower = (user.email || '').toLowerCase();
+        let matchedRole: UserRole = 'anggota';
+        if (emailLower.includes('ketua') || emailLower === 'karangtarunatpsiron@gmail.com') {
+          matchedRole = 'ketua';
+        } else if (emailLower.includes('bendahara')) {
+          matchedRole = 'bendahara';
+        } else if (emailLower.includes('sekretaris')) {
+          matchedRole = 'sekretaris';
+        } else {
+          matchedRole = 'anggota';
+        }
 
         setCurrentRoleState(matchedRole);
         setCurrentUser({
@@ -117,39 +161,68 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => unsubscribe();
   }, []);
 
-  const signInWithGoogle = async () => {
+  const signInWithEmail = async (email: string, pass: string): Promise<boolean> => {
+    if (isSigningIn) return false;
+    setIsSigningIn(true);
+    setAuthError(null);
+    setAuthSuccess(null);
     try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      console.error('Google Sign In Error:', error);
-      throw error;
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), pass);
+      setAuthSuccess(`Selamat datang kembali, ${cred.user.displayName || cred.user.email}!`);
+      return true;
+    } catch (error: any) {
+      console.warn('Email Sign In:', error?.message || error);
+      setAuthError(formatAuthErrorMessage(error));
+      return false;
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
-  const signInWithEmail = async (email: string, pass: string) => {
+  const signUpWithEmail = async (email: string, pass: string, name: string, assignedRole: UserRole = 'anggota'): Promise<boolean> => {
+    if (isSigningIn) return false;
+    setIsSigningIn(true);
+    setAuthError(null);
+    setAuthSuccess(null);
     try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (error) {
-      console.error('Email Sign In Error:', error);
-      throw error;
-    }
-  };
-
-  const signUpWithEmail = async (email: string, pass: string, name: string) => {
-    try {
-      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      const cred = await createUserWithEmailAndPassword(auth, email.trim(), pass);
       if (cred.user) {
+        await updateProfile(cred.user, { displayName: name.trim() });
+        setCurrentRoleState(assignedRole);
         setCurrentUser({
           uid: cred.user.uid,
-          email: email,
-          displayName: name,
-          role: 'bendahara',
-          positionTitle: 'Pengurus Karang Taruna',
+          email: cred.user.email || email,
+          displayName: name.trim(),
+          role: assignedRole,
+          positionTitle: DEFAULT_USERS_BY_ROLE[assignedRole].positionTitle,
         });
+        setAuthSuccess(`Akun berhasil dibuat! Selamat datang, ${name.trim()}.`);
       }
-    } catch (error) {
-      console.error('Sign Up Error:', error);
-      throw error;
+      return true;
+    } catch (error: any) {
+      console.warn('Sign Up with Email:', error?.message || error);
+      setAuthError(formatAuthErrorMessage(error));
+      return false;
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const sendPasswordReset = async (email: string): Promise<boolean> => {
+    if (!email.trim()) {
+      setAuthError('Silakan masukkan alamat email Anda terlebih dahulu.');
+      return false;
+    }
+    setAuthError(null);
+    setAuthSuccess(null);
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setAuthSuccess('Tautan atur ulang kata sandi telah dikirim ke email Anda. Silakan periksa kotak masuk/spam.');
+      return true;
+    } catch (error: any) {
+      console.warn('Password Reset:', error?.message || error);
+      setAuthError(formatAuthErrorMessage(error));
+      return false;
     }
   };
 
@@ -159,8 +232,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setFirebaseUser(null);
       setCurrentRole('ketua');
       setCurrentUser(DEFAULT_USERS_BY_ROLE['ketua']);
+      setAuthSuccess('Anda telah keluar dari akun.');
     } catch (error) {
-      console.error('Sign Out Error:', error);
+      console.warn('Sign Out:', error);
     }
   };
 
@@ -179,9 +253,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         currentRole,
         setCurrentRole,
         loading,
-        signInWithGoogle,
+        isSigningIn,
+        authError,
+        authSuccess,
+        clearAuthError,
+        clearAuthSuccess,
         signInWithEmail,
         signUpWithEmail,
+        sendPasswordReset,
         signOut,
         canEditFinance,
         canApproveExpenses,
@@ -202,3 +281,4 @@ export const useAuth = () => {
   }
   return context;
 };
+

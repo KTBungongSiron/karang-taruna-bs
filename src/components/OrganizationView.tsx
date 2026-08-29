@@ -135,19 +135,19 @@ export const OrganizationView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-3 pb-8 animate-fadeIn text-slate-200">
+    <div className="space-y-5 pb-8 animate-fadeIn text-slate-800">
       {/* Header */}
-      <div className="bg-[#1E293B] p-3.5 rounded-lg border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
+      <div className="bg-white p-5 rounded-2xl border border-slate-200/90 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-sm sm:text-base font-bold text-white tracking-tight">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
               Struktur Organisasi & Keanggotaan
-            </h1>
-            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            </h2>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
               {members.length} Pengurus & Anggota
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 mt-1">
             Bagan kepengurusan dinamis Karang Taruna {profile.name} Periode {profile.period}
           </p>
         </div>
@@ -156,7 +156,7 @@ export const OrganizationView: React.FC = () => {
           {canManageMembers && (
             <button
               onClick={handleOpenAdd}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-colors shadow-xs"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-all shadow-xs active:scale-95"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Tambah Pengurus / Anggota</span>
@@ -164,39 +164,39 @@ export const OrganizationView: React.FC = () => {
           )}
           <button
             onClick={handleExportExcel}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 font-medium text-xs transition-colors shadow-xs"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold text-xs transition-all shadow-xs"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
             <span>Ekspor Roster Excel</span>
           </button>
         </div>
       </div>
 
       {/* Visual Hierarchy: Badan Pengurus Harian (BPH) */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <Award className="w-3.5 h-3.5 text-indigo-400" />
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          <Award className="w-4 h-4 text-emerald-700" />
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
             Badan Pengurus Harian (BPH)
-          </h2>
+          </h3>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {bphMembers.map((m) => (
             <div
               key={m.id}
-              className="bg-[#1E293B] p-3 rounded-lg border border-slate-800 shadow-xs relative overflow-hidden flex flex-col justify-between"
+              className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden flex flex-col justify-between hover:border-slate-300 transition-all"
             >
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-600 text-white uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-600 text-white uppercase tracking-wider shadow-xs">
                     {m.position}
                   </span>
                   {canManageMembers && (
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => handleOpenEdit(m)}
-                        className="p-1 text-slate-400 hover:text-indigo-400 rounded hover:bg-slate-800"
+                        className="p-1.5 text-slate-400 hover:text-emerald-700 rounded-lg hover:bg-slate-100 transition-colors"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
@@ -206,7 +206,7 @@ export const OrganizationView: React.FC = () => {
                             deleteMember(m.id);
                           }
                         }}
-                        className="p-1 text-slate-400 hover:text-rose-400 rounded hover:bg-slate-800"
+                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -215,28 +215,28 @@ export const OrganizationView: React.FC = () => {
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white">{m.name}</h3>
-                  {m.nik && <p className="text-[10px] text-slate-500">NIK: {m.nik}</p>}
+                  <h4 className="font-bold text-sm sm:text-base text-slate-900">{m.name}</h4>
+                  {m.nik && <p className="text-[10px] text-slate-400 mt-0.5">NIK: {m.nik}</p>}
                 </div>
 
-                <div className="text-[11px] space-y-1 text-slate-400 pt-1.5 border-t border-slate-800">
+                <div className="text-xs space-y-1.5 text-slate-600 pt-2 border-t border-slate-100">
                   <div className="flex items-center gap-1.5 truncate">
-                    <Phone className="w-3 h-3 text-slate-500" />
+                    <Phone className="w-3.5 h-3.5 text-slate-400" />
                     <span>{m.phone}</span>
                   </div>
                   {m.email && (
                     <div className="flex items-center gap-1.5 truncate">
-                      <Mail className="w-3 h-3 text-slate-500" />
+                      <Mail className="w-3.5 h-3.5 text-slate-400" />
                       <span className="truncate">{m.email}</span>
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="pt-2 mt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-500">
+              <div className="pt-2.5 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                 <span>Bergabung: {m.joinYear}</span>
-                <span className="text-emerald-400 font-semibold capitalize flex items-center gap-1">
-                  <UserCheck className="w-3 h-3" /> {m.status}
+                <span className="text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold capitalize flex items-center gap-1">
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-600" /> {m.status}
                 </span>
               </div>
             </div>
@@ -245,23 +245,23 @@ export const OrganizationView: React.FC = () => {
       </div>
 
       {/* Division Tabs & Members Grid */}
-      <div className="space-y-2.5 pt-2">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-800 pb-2.5">
+      <div className="space-y-3 pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div className="flex items-center gap-2">
-            <Users className="w-3.5 h-3.5 text-indigo-400" />
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+            <Users className="w-4 h-4 text-emerald-700" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
               Koordinator Seksi & Anggota
-            </h2>
+            </h3>
           </div>
 
           {/* Division Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
               onClick={() => setSelectedDivision('all')}
-              className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-all ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                 selectedDivision === 'all'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-900 border border-slate-700 text-slate-400 hover:text-slate-200'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
               Semua Seksi
@@ -270,10 +270,10 @@ export const OrganizationView: React.FC = () => {
               <button
                 key={div}
                 onClick={() => setSelectedDivision(div)}
-                className={`px-2.5 py-1 rounded text-xs font-medium whitespace-nowrap transition-all ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                   selectedDivision === div
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-900 border border-slate-700 text-slate-400 hover:text-slate-200'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                 }`}
               >
                 {div}
@@ -282,31 +282,31 @@ export const OrganizationView: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {sectionMembers
             .filter((m) => selectedDivision === 'all' || m.division === selectedDivision)
             .map((m) => (
               <div
                 key={m.id}
-                className="bg-[#1E293B] p-3 rounded-lg border border-slate-800 shadow-xs flex flex-col justify-between"
+                className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between hover:border-slate-300 transition-all"
               >
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-slate-900 text-slate-400 border border-slate-800">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                         {m.division}
                       </span>
-                      <p className="font-bold text-xs sm:text-sm text-white mt-1">
+                      <p className="font-bold text-sm text-slate-900 mt-1.5">
                         {m.name}
                       </p>
-                      <p className="text-[11px] text-indigo-400 font-medium">{m.position}</p>
+                      <p className="text-xs text-emerald-700 font-semibold">{m.position}</p>
                     </div>
 
                     {canManageMembers && (
                       <div className="flex items-center gap-1">
                         <button
                           onClick={() => handleOpenEdit(m)}
-                          className="p-1 text-slate-400 hover:text-indigo-400 rounded hover:bg-slate-800"
+                          className="p-1.5 text-slate-400 hover:text-emerald-700 rounded-lg hover:bg-slate-100 transition-colors"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -316,7 +316,7 @@ export const OrganizationView: React.FC = () => {
                               deleteMember(m.id);
                             }
                           }}
-                          className="p-1 text-slate-400 hover:text-rose-400 rounded hover:bg-slate-800"
+                          className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-slate-100 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -324,23 +324,23 @@ export const OrganizationView: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="text-[11px] space-y-1 text-slate-400 pt-1.5 border-t border-slate-800">
+                  <div className="text-xs space-y-1 text-slate-600 pt-2 border-t border-slate-100">
                     <div className="flex items-center gap-1.5 truncate">
-                      <Phone className="w-3 h-3 text-slate-500" />
+                      <Phone className="w-3.5 h-3.5 text-slate-400" />
                       <span>{m.phone}</span>
                     </div>
                     {m.email && (
                       <div className="flex items-center gap-1.5 truncate">
-                        <Mail className="w-3 h-3 text-slate-500" />
+                        <Mail className="w-3.5 h-3.5 text-slate-400" />
                         <span className="truncate">{m.email}</span>
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="pt-2 mt-2 border-t border-slate-800 flex items-center justify-between text-[10px] text-slate-500">
+                <div className="pt-2.5 mt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                   <span>Angkatan: {m.joinYear}</span>
-                  <span className="text-emerald-400 font-semibold capitalize">{m.status}</span>
+                  <span className="text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold capitalize">{m.status}</span>
                 </div>
               </div>
             ))}
@@ -349,23 +349,23 @@ export const OrganizationView: React.FC = () => {
 
       {/* Add / Edit Member Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-[#1E293B] rounded-lg max-w-md w-full overflow-hidden shadow-2xl border border-slate-800">
-            <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/50">
-              <h3 className="font-bold text-slate-100 text-xs sm:text-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <h3 className="font-bold text-slate-900 text-sm">
                 {editingMember ? 'Edit Data Pengurus' : 'Tambah Pengurus / Anggota'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded text-slate-400 hover:text-slate-200"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-4 space-y-3">
+            <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-slate-800">
               <div>
-                <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+                <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                   Nama Lengkap *
                 </label>
                 <input
@@ -374,13 +374,13 @@ export const OrganizationView: React.FC = () => {
                   placeholder="Contoh: Dimas Aryasatya"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-500"
+                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none placeholder:text-slate-400"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     NIK KTP
                   </label>
                   <input
@@ -388,11 +388,11 @@ export const OrganizationView: React.FC = () => {
                     placeholder="3276xxxx..."
                     value={formData.nik}
                     onChange={(e) => setFormData({ ...formData, nik: e.target.value })}
-                    className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-500"
+                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none placeholder:text-slate-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     Tahun Bergabung
                   </label>
                   <input
@@ -400,14 +400,14 @@ export const OrganizationView: React.FC = () => {
                     placeholder="2025"
                     value={formData.joinYear}
                     onChange={(e) => setFormData({ ...formData, joinYear: e.target.value })}
-                    className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-500"
+                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none placeholder:text-slate-400"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     Jabatan *
                   </label>
                   <input
@@ -416,17 +416,17 @@ export const OrganizationView: React.FC = () => {
                     placeholder="Contoh: Koordinator Olahraga"
                     value={formData.position}
                     onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                    className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-500"
+                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none placeholder:text-slate-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     Divisi / Seksi *
                   </label>
                   <select
                     value={formData.division}
                     onChange={(e) => setFormData({ ...formData, division: e.target.value as OrgMember['division'] })}
-                    className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                   >
                     {divisions.map((d) => (
                       <option key={d} value={d}>{d}</option>
@@ -435,9 +435,9 @@ export const OrganizationView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     No. HP / WA *
                   </label>
                   <input
@@ -446,17 +446,17 @@ export const OrganizationView: React.FC = () => {
                     placeholder="0812-xxxx-xxxx"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-500"
+                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none placeholder:text-slate-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+                  <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                     Status
                   </label>
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                    className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                    className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
                   >
                     <option value="aktif">Aktif</option>
                     <option value="demisioner">Demisioner</option>
@@ -466,7 +466,7 @@ export const OrganizationView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase font-bold text-slate-400 tracking-wider mb-1">
+                <label className="block text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-1.5">
                   Email
                 </label>
                 <input
@@ -474,21 +474,21 @@ export const OrganizationView: React.FC = () => {
                   placeholder="anggota@email.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full text-xs bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none placeholder:text-slate-500"
+                  className="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none placeholder:text-slate-400"
                 />
               </div>
 
-              <div className="pt-3 border-t border-slate-800 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-3 py-1.5 text-xs font-medium rounded bg-slate-700 hover:bg-slate-600 text-slate-300"
+                  className="px-4 py-2 text-xs font-medium rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 text-xs font-medium rounded bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs"
+                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs active:scale-95"
                 >
                   {editingMember ? 'Simpan Perubahan' : 'Tambah Anggota'}
                 </button>
