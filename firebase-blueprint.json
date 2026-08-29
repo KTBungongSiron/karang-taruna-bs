@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "organizationProfile": {
+      "title": "Organization Profile",
+      "description": "General profile and letterhead information for Karang Taruna",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 200 },
+        "village": { "type": "string", "maxLength": 100 },
+        "district": { "type": "string", "maxLength": 100 },
+        "regency": { "type": "string", "maxLength": 100 },
+        "province": { "type": "string", "maxLength": 100 },
+        "address": { "type": "string", "maxLength": 300 },
+        "contactEmail": { "type": "string", "maxLength": 150 },
+        "contactPhone": { "type": "string", "maxLength": 50 },
+        "leaderName": { "type": "string", "maxLength": 150 },
+        "treasurerName": { "type": "string", "maxLength": 150 },
+        "secretaryName": { "type": "string", "maxLength": 150 }
+      },
+      "required": ["name", "village", "leaderName", "treasurerName"]
+    },
+    "budgetSetting": {
+      "title": "Budget Setting",
+      "description": "Annual budget allocation and alert thresholds",
+      "type": "object",
+      "properties": {
+        "fiscalYear": { "type": "string", "maxLength": 10 },
+        "initialBudget": { "type": "number" },
+        "warningThresholdPercent": { "type": "number" },
+        "criticalThresholdPercent": { "type": "number" }
+      },
+      "required": ["fiscalYear", "initialBudget"]
+    },
+    "expenseItem": {
+      "title": "Expense Item",
+      "description": "LPJ expenditure and receipts records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 30 },
+        "activityTitle": { "type": "string", "maxLength": 200 },
+        "activityId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "amount": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string", "maxLength": 50 },
+        "recipientOrStore": { "type": "string", "maxLength": 200 },
+        "invoiceNumber": { "type": "string", "maxLength": 100 },
+        "receiptImageUrl": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["draft", "diajukan", "disetujui", "ditolak"] },
+        "createdByRole": { "type": "string", "maxLength": 50 },
+        "createdByName": { "type": "string", "maxLength": 150 },
+        "approvedBy": { "type": "string", "maxLength": 150 },
+        "approvedAt": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "date", "category", "description", "amount", "status"]
+    },
+    "cashEntry": {
+      "title": "Cash Entry",
+      "description": "Buku Kas Umum (BKU) cash in and cash out transactions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 30 },
+        "type": { "type": "string", "enum": ["masuk", "keluar"] },
+        "category": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 },
+        "amount": { "type": "number" },
+        "recordedBy": { "type": "string", "maxLength": 150 },
+        "refExpenseId": { "type": "string", "maxLength": 128 },
+        "refActivityId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "date", "type", "category", "description", "amount", "recordedBy"]
+    },
+    "activityEvent": {
+      "title": "Activity Event",
+      "description": "Organization work programs and activities",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "targetDate": { "type": "string", "maxLength": 30 },
+        "location": { "type": "string", "maxLength": 200 },
+        "allocatedBudget": { "type": "number" },
+        "personInCharge": { "type": "string", "maxLength": 150 },
+        "status": { "type": "string", "enum": ["rencana", "berjalan", "selesai", "dibatalkan"] },
+        "description": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "title", "targetDate", "location", "allocatedBudget", "status"]
+    },
+    "orgMember": {
+      "title": "Organization Member",
+      "description": "Board members and division personnel",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 150 },
+        "position": { "type": "string", "maxLength": 100 },
+        "division": { "type": "string", "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "email": { "type": "string", "maxLength": 150 },
+        "isActive": { "type": "boolean" },
+        "orderIndex": { "type": "number" }
+      },
+      "required": ["id", "name", "position", "division", "orderIndex"]
+    }
+  },
+  "firestore": {
+    "/organization/profile": {
+      "schema": { "$ref": "organizationProfile" },
+      "description": "Organization information and letterhead document"
+    },
+    "/settings/budget": {
+      "schema": { "$ref": "budgetSetting" },
+      "description": "Budget ceiling and monitoring settings"
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "expenseItem" },
+      "description": "LPJ expenses and financial evidence documents"
+    },
+    "/cash_entries/{entryId}": {
+      "schema": { "$ref": "cashEntry" },
+      "description": "Cashbook BKU debits and credits ledger"
+    },
+    "/activities/{activityId}": {
+      "schema": { "$ref": "activityEvent" },
+      "description": "Events and project programs"
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "orgMember" },
+      "description": "Board members and active personnel"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Organization Profile
+    match /organization/profile {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // Budget Settings
+    match /settings/budget {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // Expenses LPJ
+    match /expenses/{expenseId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidId(expenseId);
+    }
+
+    // Cash Entries (BKU)
+    match /cash_entries/{entryId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidId(entryId);
+    }
+
+    // Activities
+    match /activities/{activityId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidId(activityId);
+    }
+
+    // Members
+    match /members/{memberId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isValidId(memberId);
+    }
+  }
+}

@@ -22,6 +22,7 @@ import {
   collection, 
   doc, 
   setDoc, 
+  getDoc,
   getDocs, 
   onSnapshot, 
   deleteDoc 
@@ -37,6 +38,7 @@ interface DataContextType {
   notifications: NotificationItem[];
   isSyncing: boolean;
   lastSyncedAt: Date | null;
+  cloudConnected: boolean;
   
   // Financial & Budget Computations
   totalInitialBudget: number;
@@ -69,6 +71,9 @@ interface DataContextType {
   updateOrgProfile: (newProfile: Partial<OrganizationProfile>) => Promise<void>;
   updateBudgetSetting: (newBudget: Partial<BudgetSetting>) => Promise<void>;
   resetToInitialData: () => Promise<void>;
+  syncWithFirestore: () => Promise<boolean>;
+  exportBackupJson: () => void;
+  importBackupJson: (jsonString: string) => Promise<boolean>;
   markNotificationAsRead: (id: string) => void;
   markAllNotificationsAsRead: () => void;
 }
@@ -116,6 +121,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [isSyncing, setIsSyncing] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(new Date());
+  const [cloudConnected, setCloudConnected] = useState(true);
 
   // Save to local storage on any state update
   useEffect(() => {
@@ -145,6 +151,145 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     localStorage.setItem(LOCAL_STORAGE_KEY_PREFIX + 'read_notifs', JSON.stringify(readNotifications));
   }, [readNotifications]);
+
+  // Manual Firestore Resynchronization
+  const syncWithFirestore = async (): Promise<boolean> => {
+    setIsSyncing(true);
+    try {
+      // 1. Profile
+      const profSnap = await getDoc(doc(db, 'organization', 'profile'));
+      if (profSnap.exists()) {
+        setProfile(profSnap.data() as OrganizationProfile);
+      } else {
+        await setDoc(doc(db, 'organization', 'profile'), profile);
+      }
+
+      // 2. Budget
+      const budSnap = await getDoc(doc(db, 'settings', 'budget'));
+      if (budSnap.exists()) {
+        setBudget(budSnap.data() as BudgetSetting);
+      } else {
+        await setDoc(doc(db, 'settings', 'budget'), budget);
+      }
+
+      // 3. Expenses
+      const expSnap = await getDocs(collection(db, 'expenses'));
+      if (!expSnap.empty) {
+        const list: ExpenseItem[] = [];
+        expSnap.forEach((d) => list.push({ ...d.data(), id: d.id } as ExpenseItem));
+        list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        setExpenses(list);
+      }
+
+      // 4. Cash
+      const cashSnap = await getDocs(collection(db, 'cash_entries'));
+      if (!cashSnap.empty) {
+        const list: CashEntry[] = [];
+        cashSnap.forEach((d) => list.push({ ...d.data(), id: d.id } as CashEntry));
+        list.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        setCashEntries(list);
+      }
+
+      // 5. Activities
+      const actSnap = await getDocs(collection(db, 'activities'));
+      if (!actSnap.empty) {
+        const list: ActivityEvent[] = [];
+        actSnap.forEach((d) => list.push({ ...d.data(), id: d.id } as ActivityEvent));
+        list.sort((a, b) => new Date(b.targetDate).getTime() - new Date(a.targetDate).getTime());
+        setActivities(list);
+      }
+
+      // 6. Members
+      const memSnap = await getDocs(collection(db, 'members'));
+      if (!memSnap.empty) {
+        const list: OrgMember[] = [];
+        memSnap.forEach((d) => list.push({ ...d.data(), id: d.id } as OrgMember));
+        list.sort((a, b) => a.orderIndex - b.orderIndex);
+        setMembers(list);
+      }
+
+      setLastSyncedAt(new Date());
+      setCloudConnected(true);
+      return true;
+    } catch (err) {
+      console.warn('Manual sync fallback:', err);
+      setCloudConnected(false);
+      return false;
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  // Export full JSON database backup
+  const exportBackupJson = () => {
+    const backupData = {
+      app: 'Sistem LPJ & Kas Karang Taruna',
+      version: '1.0.0',
+      exportedAt: new Date().toISOString(),
+      profile,
+      budget,
+      expenses,
+      cashEntries,
+      activities,
+      members
+    };
+
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
+    const downloadAnchor = document.createElement('a');
+    const filename = `backup-lpj-${profile.name.toLowerCase().replace(/[^a-z0-9]/g, '_')}-${new Date().toISOString().slice(0, 10)}.json`;
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", filename);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+  };
+
+  // Import JSON database backup and push to Cloud Firestore
+  const importBackupJson = async (jsonString: string): Promise<boolean> => {
+    try {
+      const parsed = JSON.parse(jsonString);
+      if (!parsed || typeof parsed !== 'object') throw new Error('Format JSON tidak valid');
+
+      if (parsed.profile) {
+        setProfile(parsed.profile);
+        await setDoc(doc(db, 'organization', 'profile'), parsed.profile).catch(console.warn);
+      }
+      if (parsed.budget) {
+        setBudget(parsed.budget);
+        await setDoc(doc(db, 'settings', 'budget'), parsed.budget).catch(console.warn);
+      }
+      if (Array.isArray(parsed.expenses)) {
+        setExpenses(parsed.expenses);
+        for (const exp of parsed.expenses) {
+          if (exp.id) await setDoc(doc(db, 'expenses', exp.id), exp).catch(console.warn);
+        }
+      }
+      if (Array.isArray(parsed.cashEntries)) {
+        setCashEntries(parsed.cashEntries);
+        for (const c of parsed.cashEntries) {
+          if (c.id) await setDoc(doc(db, 'cash_entries', c.id), c).catch(console.warn);
+        }
+      }
+      if (Array.isArray(parsed.activities)) {
+        setActivities(parsed.activities);
+        for (const a of parsed.activities) {
+          if (a.id) await setDoc(doc(db, 'activities', a.id), a).catch(console.warn);
+        }
+      }
+      if (Array.isArray(parsed.members)) {
+        setMembers(parsed.members);
+        for (const m of parsed.members) {
+          if (m.id) await setDoc(doc(db, 'members', m.id), m).catch(console.warn);
+        }
+      }
+
+      setLastSyncedAt(new Date());
+      return true;
+    } catch (err) {
+      console.error('Import error:', err);
+      return false;
+    }
+  };
 
   // Firestore Synchronization Setup
   useEffect(() => {
@@ -662,6 +807,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         notifications,
         isSyncing,
         lastSyncedAt,
+        cloudConnected,
         totalInitialBudget,
         totalRealizedExpense,
         totalCashIn,
@@ -686,6 +832,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateOrgProfile,
         updateBudgetSetting,
         resetToInitialData,
+        syncWithFirestore,
+        exportBackupJson,
+        importBackupJson,
         markNotificationAsRead,
         markAllNotificationsAsRead,
       }}

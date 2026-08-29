@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
 import { formatRupiah } from '../utils/exportPdf';
@@ -19,19 +19,71 @@ import {
   Mail,
   UserCheck,
   LogOut,
-  KeyRound
+  KeyRound,
+  RefreshCw,
+  Download,
+  Upload,
+  Database,
+  ShieldCheck
 } from 'lucide-react';
 import { LoginModal } from './LoginModal';
 
 export const ProfileSettingsView: React.FC = () => {
-  const { profile, budget, updateOrgProfile, updateBudgetSetting, resetToInitialData, isSyncing, lastSyncedAt } = useData();
+  const { 
+    profile, 
+    budget, 
+    updateOrgProfile, 
+    updateBudgetSetting, 
+    resetToInitialData, 
+    isSyncing, 
+    lastSyncedAt,
+    cloudConnected,
+    syncWithFirestore,
+    exportBackupJson,
+    importBackupJson
+  } = useData();
   const { currentUser, currentRole, firebaseUser, signOut, canEditSettings } = useAuth();
 
   const [profileForm, setProfileForm] = useState(profile);
   const [budgetForm, setBudgetForm] = useState(budget);
   const [newMissionItem, setNewMissionItem] = useState('');
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [syncSuccessMsg, setSyncSuccessMsg] = useState<string | null>(null);
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleManualSync = async () => {
+    const success = await syncWithFirestore();
+    if (success) {
+      setSyncSuccessMsg('Data berhasil disinkronkan langsung dengan Cloud Firestore!');
+      setTimeout(() => setSyncSuccessMsg(null), 4000);
+    } else {
+      setSyncSuccessMsg('Gagal menyinkronkan dengan Firestore. Data tetap tersimpan aman di peramban.');
+      setTimeout(() => setSyncSuccessMsg(null), 4000);
+    }
+  };
+
+  const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const content = event.target?.result as string;
+      if (content) {
+        const ok = await importBackupJson(content);
+        if (ok) {
+          setSyncSuccessMsg('Cadangan database berhasil dipulihkan dan disinkronkan ke Cloud Firestore!');
+          setTimeout(() => setSyncSuccessMsg(null), 5000);
+        } else {
+          setSyncSuccessMsg('Format file cadangan tidak valid.');
+          setTimeout(() => setSyncSuccessMsg(null), 4000);
+        }
+      }
+    };
+    reader.readAsText(file);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -534,6 +586,106 @@ export const ProfileSettingsView: React.FC = () => {
                     </button>
                   </>
                 )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Section 6: Keamanan Cloud Firestore & Pencadangan Data */}
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <Database className="w-4 h-4 text-emerald-600" />
+              <h3 className="font-bold text-xs uppercase tracking-wider text-slate-700">
+                6. Penyimpanan Cloud Firestore & Pencadangan Data
+              </h3>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
+              <div className={`w-2 h-2 rounded-full ${isSyncing ? 'bg-amber-500 animate-ping' : 'bg-emerald-500'}`} />
+              <span>{isSyncing ? 'Menyinkronkan...' : 'Cloud Firestore Aktif'}</span>
+            </span>
+          </div>
+
+          {/* Sync Message Alert */}
+          {syncSuccessMsg && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>{syncSuccessMsg}</span>
+            </div>
+          )}
+
+          {/* Explanation Banner */}
+          <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-2">
+            <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs">
+              <ShieldCheck className="w-4 h-4 text-emerald-700" />
+              <span>Mengapa Data Tidak Akan Hilang Saat Logout?</span>
+            </div>
+            <p className="text-xs text-emerald-800/90 leading-relaxed">
+              Seluruh pencatatan (pengeluaran LPJ, kwitansi, buku kas BKU, rencana kegiatan, serta data anggota) disimpan secara <strong>abadi di Google Cloud Firestore</strong>. Saat Anda keluar akun (<em>logout</em>), sesi pengguna ditutup dengan aman, namun seluruh rekaman keuangan organisasi tetap tersimpan di server cloud dan tersinkronisasi otomatis saat Anda masuk kembali dari perangkat mana pun.
+            </p>
+            <div className="flex flex-wrap items-center gap-y-1 gap-x-4 pt-1 text-[11px] text-emerald-700 font-mono">
+              <span>Database ID: <strong className="text-emerald-900 font-semibold">ai-studio-719c4911-8506-4e7a-8b07-43fe2f915d9f</strong></span>
+              <span>Terakhir Sinkron: <strong className="text-emerald-900 font-semibold">{lastSyncedAt ? lastSyncedAt.toLocaleTimeString('id-ID') : 'Real-time'}</strong></span>
+            </div>
+          </div>
+
+          {/* Action Grid: Manual Sync, Export Backup, Import Backup */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+            {/* Manual Sync Button */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-3">
+              <div>
+                <span className="font-bold text-xs text-slate-800 block">Sinkronisasi Cloud</span>
+                <p className="text-[11px] text-slate-500 mt-0.5">Tarik dan perbarui data kas secara instan dari database cloud.</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleManualSync}
+                disabled={isSyncing}
+                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-semibold transition-all shadow-2xs active:scale-95 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 ${isSyncing ? 'animate-spin' : ''}`} />
+                <span>{isSyncing ? 'Menyinkronkan...' : 'Sinkronkan Sekarang'}</span>
+              </button>
+            </div>
+
+            {/* Export Backup JSON */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-3">
+              <div>
+                <span className="font-bold text-xs text-slate-800 block">Unduh Cadangan (Backup)</span>
+                <p className="text-[11px] text-slate-500 mt-0.5">Simpan salinan cadangan lengkap database dalam format JSON ke perangkat Anda.</p>
+              </div>
+              <button
+                type="button"
+                onClick={exportBackupJson}
+                className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-semibold transition-all shadow-2xs active:scale-95"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Unduh File Backup JSON</span>
+              </button>
+            </div>
+
+            {/* Import Restore JSON */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-3">
+              <div>
+                <span className="font-bold text-xs text-slate-800 block">Pulihkan Data (Restore)</span>
+                <p className="text-[11px] text-slate-500 mt-0.5">Unggah dan pulihkan data dari file backup JSON sebelumnya.</p>
+              </div>
+              <div>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileImport}
+                  accept=".json,application/json"
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-semibold transition-all shadow-2xs active:scale-95"
+                >
+                  <Upload className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Unggah File Cadangan</span>
+                </button>
               </div>
             </div>
           </div>

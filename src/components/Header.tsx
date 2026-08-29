@@ -45,6 +45,8 @@ export const Header: React.FC<HeaderProps> = ({
     notifications, 
     isSyncing, 
     lastSyncedAt, 
+    cloudConnected,
+    syncWithFirestore,
     markNotificationAsRead, 
     markAllNotificationsAsRead, 
     budgetStatus, 
@@ -225,11 +227,16 @@ export const Header: React.FC<HeaderProps> = ({
             <span>+ Catat Baru</span>
           </button>
 
-          {/* Realtime Cloud Sync Status */}
-          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] text-slate-600 font-medium">
-            <div className={`w-2 h-2 rounded-full ${isSyncing ? 'bg-amber-500 animate-ping' : 'bg-emerald-500'}`} />
+          {/* Realtime Cloud Sync Status Button */}
+          <button
+            onClick={() => syncWithFirestore()}
+            disabled={isSyncing}
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-[11px] text-slate-700 font-medium transition-colors shadow-2xs"
+            title="Klik untuk menyinkronkan data dengan Cloud Firestore"
+          >
+            <RefreshCw className={`w-3 h-3 text-emerald-600 ${isSyncing ? 'animate-spin text-amber-500' : ''}`} />
             <span>{isSyncing ? 'Menyinkronkan...' : 'Firestore Terhubung'}</span>
-          </div>
+          </button>
 
           {/* Notification Center */}
           <div className="relative" ref={notifRef}>
