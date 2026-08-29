@@ -1,0 +1,6 @@
+{
+  "name": "LPJ Karang Taruna Digital",
+  "description": "Sistem Penyusunan Laporan Pertanggungjawaban (LPJ), Pembukuan Kas, Rekapitulasi Anggaran Otomatis, dan Manajemen Kegiatan Karang Taruna",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
